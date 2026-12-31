@@ -1,20 +1,32 @@
 # SPDX-License-Identifier: EUPL-1.2
 name: Foundry 14 checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore: [master]
+  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: node tools/build-v14.mjs
       - run: node --test test/v14.test.mjs
+      - name: Validate the release candidate and exercise publishing offline
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || (github.ref == 'refs/heads/master' && github.event.before) || '' }}
+        run: |
+          python3 -m unittest discover -s test -p 'test_release.py' -v
+          python3 tools/release.py check --base "$BASE"
       - name: Test PF1 12.1 change dispatch
         run: |
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/pf1.zip" https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/releases/v12.1/downloads/pf1.zip
@@ -30,3 +42,11 @@ jobs:
           google-chrome --headless --disable-gpu --virtual-time-budget=5000 --dump-dom \
             http://127.0.0.1:8080/test/sheet.html > "$RUNNER_TEMP/sheet.html"
           grep -F '<output>PASS</output>' "$RUNNER_TEMP/sheet.html" || { grep -A4 '<output>' "$RUNNER_TEMP/sheet.html"; exit 1; }
+      - run: mkdir candidate && cp dist/v14/module.json dist/module.zip candidate/
+      - name: Save the tested Foundry package
+        uses: actions/upload-artifact@v4
+        with:
+          name: spheres-${{ github.sha }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 5

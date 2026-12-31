@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: EUPL-1.2
+name: Set up Spheres issue labels
+on:
+  push:
+    branches: [master]
+    paths: [.github/labels.json, .github/workflows/labels.yaml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  labels:
+    if: github.repository == 'sefaction/pf1spheres' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create missing queue labels without changing existing ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/labels" --jq '.[].name' > "$RUNNER_TEMP/existing"
+          jq -r 'to_entries[] | [.key, .value[]] | @tsv' .github/labels.json |
+          while IFS=$'\t' read -r name color description; do
+            if ! grep -Fxqi -- "$name" "$RUNNER_TEMP/existing"; then
+              gh label create "$name" --color "$color" --description "$description" --repo "$GITHUB_REPOSITORY"
+            fi
+          done

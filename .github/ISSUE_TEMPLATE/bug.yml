@@ -1,0 +1,16 @@
+name: Report a problem
+description: Tell us what happened and what you expected.
+labels: ["from: user", "type: bug"]
+body:
+  - type: textarea
+    id: report
+    attributes:
+      label: What went wrong?
+      description: A sentence is fine. Leave out credentials, private world data and licensed files.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Optional details
+      description: Which Foundry, PF1 and Spheres versions were you using? Steps to reproduce or a redacted screenshot also help.

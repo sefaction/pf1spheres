@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "pf1spheres",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "",
   "license": "EUPL-1.2",
   "homepage": "https://github.com/ethaks/pf1spheres",
@@ -37,8 +37,7 @@
     "test:watch": "vitest watch --ui",
     "test:ci": "vitest run -c vitest.ci.config.ts --coverage",
     "typecheck": "tsc",
-    "postbump": "prettier --write ./public/module.json",
-    "release": "commit-and-tag-version -a",
+    "release": "python tools/prepare-release.py",
     "postinstall": "husky install",
     "packs:extract": "node ./tools/packs.js extract",
     "packs:compile": "node ./tools/packs.js compile",
