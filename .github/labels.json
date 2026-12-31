@@ -1,0 +1,66 @@
+{
+  "from: user": [
+    "166534",
+    "Reported by a person"
+  ],
+  "from: agent": [
+    "6b7280",
+    "Found independently during development"
+  ],
+  "priority: urgent": [
+    "b91c1c",
+    "Security risk, data loss or a broken installation"
+  ],
+  "priority: high": [
+    "ea580c",
+    "Significant impact without an immediate outage"
+  ],
+  "priority: low": [
+    "cbd5e1",
+    "Minor impact or polish"
+  ],
+  "type: bug": [
+    "d73a4a",
+    "An existing behavior fails"
+  ],
+  "type: feature": [
+    "0e8a16",
+    "New capability"
+  ],
+  "type: parity": [
+    "0369a1",
+    "Bring a related surface in line with a shipped change"
+  ],
+  "area: sheets": [
+    "e0e7ff",
+    "Character, NPC and item sheets"
+  ],
+  "area: rules": [
+    "e0e7ff",
+    "Rolls, statistics, resources and PF1 integration"
+  ],
+  "area: content": [
+    "e0e7ff",
+    "Packs, artwork and journal references"
+  ],
+  "area: release": [
+    "e0e7ff",
+    "Build, CI, releases and installation"
+  ],
+  "status: needs decision": [
+    "fde68a",
+    "One unresolved decision blocks this issue"
+  ],
+  "status: in progress": [
+    "fef3c7",
+    "Work has an active owner"
+  ],
+  "status: review": [
+    "bfd4f2",
+    "Awaiting review or merge approval"
+  ],
+  "triage: complete": [
+    "bbf7d0",
+    "Intent and acceptance criteria are understood"
+  ]
+}

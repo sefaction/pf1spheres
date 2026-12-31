@@ -31,7 +31,7 @@ node --test test/v14.test.mjs
 PF1_MAP=/path/to/pf1/pf1.mjs.map node --test test/v14.test.mjs
 ```
 
-The optional last run uses the exact PF1 12.1 release source map to exercise target dispatch, sorting and applying changes. It checks the map digest before loading those functions. Document storage, rolls and Foundry events are simulated. Upload `dist/v14/module.json` and `dist/module.zip` to the GitHub release matching the manifest version. The older Vite development setup and pre-14 tests are retained for upstream reference.
+The optional last run uses the exact PF1 12.1 release source map to exercise target dispatch, sorting and applying changes. It checks the map digest before loading those functions. Document storage, rolls and Foundry events are simulated. GitHub Actions publishes the tested ZIP and manifest after an approved merge into this fork’s `master` branch. See [the development and release guide](https://github.com/sefaction/pf1spheres/blob/master/CONTRIBUTING.md) for version preparation, checks and recovery. The older Vite development setup and pre-14 tests are retained for upstream reference.
 
 ## Legal
 

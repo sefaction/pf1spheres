@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.2 · 2026-12-31
+
+- Publish tested Foundry packages automatically after approved merges and verify both public downloads.
+- Add issue forms and review guidelines. Existing worlds, actors and compendiums are unchanged.
+
 ## 0.10.1 · Spheres sheet · 2026-12-30
 
 - Restore talent thumbnails and use Foundry artwork for Bear, Mana, and the 15 skill spheres.

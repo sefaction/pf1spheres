@@ -1,0 +1,16 @@
+name: Suggest a feature
+description: Describe the change that would help you.
+labels: ["from: user", "type: feature"]
+body:
+  - type: textarea
+    id: report
+    attributes:
+      label: What would you like to do?
+      description: A sentence is fine. Leave out credentials, private world data and licensed files.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Optional details
+      description: Where would you use it and how would you know it works?

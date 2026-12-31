@@ -38,5 +38,9 @@ coverage/
 # Vite bundling stats
 stats.html
 
-# docs
-docs/
+# Ignore generated API docs but keep the workflow guides.
+docs/*
+!docs/*.md
+
+# Local Python build and release checks
+__pycache__/
