@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: EUPL-1.2
-name: Build Spheres release assets
+name: Stage Spheres release assets
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   package:
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,8 +19,17 @@ jobs:
       - run: node tools/build-v14.mjs
       - run: node --test test/v14.test.mjs
       - run: mkdir release && cp dist/v14/module.json dist/module.zip release/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pf1spheres
-          path: release/
-          retention-days: 3
+      - name: Verify package version and attach to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(node -p 'require("./dist/v14/module.json").version')"
+          test "$(node -p 'require("./dist/v14/module.json").download')" = "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/module.zip"
+          title="Spheres for Pathfinder 1e ${tag#v} · Foundry 14 and PF1 12.1"
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases" | jq -er --arg title "$title" '[.[] | select(.draft and .name == $title)] | if length == 1 then .[0].id else error("Expected one matching draft") end')
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$draft" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -F draft=true --silent
+          for file in module.json module.zip; do
+            curl --fail-with-body --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$draft/assets?name=$file" --data-binary "@release/$file" | jq '[.name, .size, .digest]'
+          done
+          sha256sum release/*
