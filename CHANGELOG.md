@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 · Spheres sheet · 2026-12-30
+
+- Restore talent thumbnails and use Foundry artwork for Bear, Mana, and the 15 skill spheres.
+- Show a sphere emblem if a talent uses the default bag or has missing artwork.
+- Group rules, levels and counts in the header. Make roll, chat and use controls easier to identify.
+- Preserve actor data, custom artwork, and all six compendiums.
+
 ## 0.10.0 · Community port · 2026-12-30
 
 - Add a native Spheres tab and item fields for PF1 12.1 on Foundry 14.371.

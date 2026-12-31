@@ -57,7 +57,7 @@ export const magicSpheres = {
   },
   bear: {
     label: "PF1SPHERES.Spheres.Bear",
-    icon: "",
+    icon: "icons/creatures/abilities/bear-roar-bite-brown.webp",
     reference:
       "Compendium.pf1spheres.rules.JournalEntry.pcgrw2W6ZhS3GmIA.JournalEntryPage.LRmA72mfWcj2awse",
   },
@@ -141,7 +141,7 @@ export const magicSpheres = {
   },
   mana: {
     label: "PF1SPHERES.Spheres.Mana",
-    icon: "",
+    icon: "icons/magic/lightning/orb-ball-blue.webp",
     reference:
       "Compendium.pf1spheres.rules.JournalEntry.pcgrw2W6ZhS3GmIA.JournalEntryPage.p3jS6YjY1Hsv43yb",
   },
@@ -351,19 +351,64 @@ export const combatSpheres = {
 
 /** A dictionary of all skill Spheres from Spheres of Guile */
 export const skillSpheres = {
-  artifice: { label: "PF1SPHERES.Spheres.Artifice" },
-  bluster: { label: "PF1SPHERES.Spheres.Bluster" },
-  bodyControl: { label: "PF1SPHERES.Spheres.BodyControl" },
-  communication: { label: "PF1SPHERES.Spheres.Communication" },
-  faction: { label: "PF1SPHERES.Spheres.Faction" },
-  herbalism: { label: "PF1SPHERES.Spheres.Herbalism" },
-  infiltration: { label: "PF1SPHERES.Spheres.Infiltration" },
-  investigation: { label: "PF1SPHERES.Spheres.Investigation" },
-  navigation: { label: "PF1SPHERES.Spheres.Navigation" },
-  performance: { label: "PF1SPHERES.Spheres.Performance" },
-  spellhacking: { label: "PF1SPHERES.Spheres.Spellhacking" },
-  study: { label: "PF1SPHERES.Spheres.Study" },
-  subterfuge: { label: "PF1SPHERES.Spheres.Subterfuge" },
-  survivalism: { label: "PF1SPHERES.Spheres.Survivalism" },
-  vocation: { label: "PF1SPHERES.Spheres.Vocation" },
+  artifice: {
+    label: "PF1SPHERES.Spheres.Artifice",
+    icon: "icons/commodities/tech/cog-gear-wheel-gold.webp",
+  },
+  bluster: {
+    label: "PF1SPHERES.Spheres.Bluster",
+    icon: "icons/magic/sonic/scream-wail-shout-teal.webp",
+  },
+  bodyControl: {
+    label: "PF1SPHERES.Spheres.BodyControl",
+    icon: "icons/magic/holy/meditation-chi-focus-blue.webp",
+  },
+  communication: {
+    label: "PF1SPHERES.Spheres.Communication",
+    icon: "icons/tools/instruments/horn-megaphone-loudspeaker.webp",
+  },
+  faction: {
+    label: "PF1SPHERES.Spheres.Faction",
+    icon: "icons/sundries/flags/banner-flag-blue.webp",
+  },
+  herbalism: {
+    label: "PF1SPHERES.Spheres.Herbalism",
+    icon: "icons/consumables/plants/basil-herb-green.webp",
+  },
+  infiltration: {
+    label: "PF1SPHERES.Spheres.Infiltration",
+    icon: "icons/tools/hand/lockpicks-steel-grey.webp",
+  },
+  investigation: {
+    label: "PF1SPHERES.Spheres.Investigation",
+    icon: "icons/tools/scribal/magnifying-glass.webp",
+  },
+  navigation: {
+    label: "PF1SPHERES.Spheres.Navigation",
+    icon: "icons/tools/navigation/compass-brass-blue-red.webp",
+  },
+  performance: {
+    label: "PF1SPHERES.Spheres.Performance",
+    icon: "icons/tools/instruments/lute-gold-brown.webp",
+  },
+  spellhacking: {
+    label: "PF1SPHERES.Spheres.Spellhacking",
+    icon: "icons/magic/fire/dagger-rune-enchant-blue-gray.webp",
+  },
+  study: {
+    label: "PF1SPHERES.Spheres.Study",
+    icon: "icons/sundries/books/book-open-purple.webp",
+  },
+  subterfuge: {
+    label: "PF1SPHERES.Spheres.Subterfuge",
+    icon: "icons/commodities/treasure/mask-jeweled-gold.webp",
+  },
+  survivalism: {
+    label: "PF1SPHERES.Spheres.Survivalism",
+    icon: "icons/environment/wilderness/camp-improvised.webp",
+  },
+  vocation: {
+    label: "PF1SPHERES.Spheres.Vocation",
+    icon: "icons/tools/hand/hammer-and-nail.webp",
+  },
 } as const satisfies Record<string, SphereConfiguration>;

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<meta charset="utf-8">
+<title>Spheres sheet regression test</title>
+<link rel="stylesheet" href="./pf1.css">
+<link rel="stylesheet" href="../dist/v14/spheres.css">
+<style>* {box-sizing:border-box} main {width:800px}</style>
+<main class="application pf1 actor character sheet">
+  <div class="window-content">
+    <section class="tab pf1s-panel active" data-application-part="spheres"></section>
+  </div>
+</main>
+<output>Running</output>
+<script type="module">
+import { onActorSheetRender } from "../dist/v14/runtime/sheets.mjs";
+import { magicSpheres } from "../dist/v14/runtime/config.mjs";
+const root = document.querySelector("main");
+const panel = root.querySelector("section");
+const result = document.querySelector("output");
+const check = (ok, name) => { if (!ok) throw Error(name); };
+try {
+  const calls = [];
+  window.game = {i18n:{localize:key => key.split(".").at(-1)}};
+  window.pf1 = {config:{abilities:{wis:"Wisdom"}}};
+  window.pf1s = {config:{magicSpheres:{...magicSpheres,destruction:{...magicSpheres.destruction,label:"Destruction"}}}};
+  window.fromUuid = async () => ({sheet:{render:() => calls.push("rules")}});
+  const actor = {
+    flags:{pf1spheres:{castingAbility:"wis"}}, isOwner:true,
+    system:{attributes:{bab:{total:5}},spheres:{
+      cam:4,pam:0,oam:0,cl:{total:8,destruction:{total:8}},msb:{total:8},msd:{total:19},
+      concentration:{total:12},talents:{destruction:{value:3}}
+    }},
+    items:["../dist/v14/assets/icons/spheres/life.webp","missing.webp","icons/svg/item-bag.svg",null].map((img,i)=>({
+      name:i+" Talent "+"long".repeat(20), type:"feat", system:{subType:"magicTalent"},
+      flags:{pf1spheres:{sphere:i===3?"unknown":"destruction"}}, img, hasAction:true,
+      sheet:{render:()=>calls.push("open")},displayCard:()=>calls.push("chat"),use:()=>calls.push("use")
+    }))
+  };
+  const app = {actor,isEditable:true};
+  onActorSheetRender(app,root);
+  onActorSheetRender(app,root);
+  const group = panel.querySelectorAll("details")[1];
+  const ready = () => [...panel.querySelectorAll("img")].every(img => img.complete && img.naturalWidth);
+  for (let i=0; i<100 && !ready(); i++) await new Promise(resolve=>setTimeout(resolve,20));
+  const images = [...group.querySelectorAll("img")];
+  check(ready() && images.length===4, "Missing a header or talent image");
+  check(images[1].src.endsWith("life.webp"), "Lost custom art");
+  check([0,2,3].every(i=>images[i].src.endsWith("destruction.webp")), "Incorrect emblem fallback");
+  check(panel.querySelector(".pf1s-talent .pf1s-art").textContent==="3","Missing text fallback");
+  check(images[0].width===36 && images[1].width===24,"Incorrect thumbnail size");
+  for (const width of [800,400]) {
+    root.style.width = width+"px";
+    check(panel.clientWidth > 0 && panel.scrollWidth <= panel.clientWidth, "Overflow at "+width);
+  }
+  group.querySelector("summary button").click();
+  for (const b of group.querySelector(".pf1s-talent").querySelectorAll("button")) b.click();
+  await Promise.resolve();
+  check(group.open && calls.sort().join()==="chat,open,rules,use","Broken controls");
+  actor.isOwner = false;
+  onActorSheetRender(app,root);
+  check(panel.querySelectorAll(".pf1s-talent button").length===4 && panel.querySelector("select").disabled, "Observer controls");
+  result.textContent = "PASS";
+} catch (e) { result.textContent = e.stack; }
+</script>

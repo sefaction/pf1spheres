@@ -42,6 +42,40 @@ function button(text, action, title = text) {
   return b;
 }
 
+function glyph(name) {
+  const icon = node("i", "fa-solid fa-" + name);
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
+
+// Respect custom artwork. Use the sphere emblem for default PF1 items and missing files.
+// Resolve bundled art next to this runtime even when Foundry has a route prefix.
+function artwork(label, ...paths) {
+  const frame = node("span", "pf1s-art");
+  frame.setAttribute("aria-hidden", "true");
+  const sources = new Set();
+  for (const path of paths) {
+    if (!path || /^(?:\.\/|\/)?icons\/svg\/item-bag\.svg(?:[?#]|$)/.test(path)) continue;
+    const prefix = "modules/pf1spheres/assets/";
+    sources.add(path.startsWith(prefix) ? new URL("../assets/" + path.slice(prefix.length), import.meta.url).href : path);
+  }
+  const remaining = sources.values();
+  function next() {
+    const src = remaining.next().value;
+    if (!src) {
+      frame.textContent = Array.from(label.trim())[0]?.toUpperCase() || "•";
+      return;
+    }
+    const img = node("img", "");
+    img.alt = "";
+    img.addEventListener("error", next, { once: true });
+    frame.replaceChildren(img);
+    img.src = src;
+  }
+  next();
+  return frame;
+}
+
 function field(doc, key, label, options, editable) {
   const row = node("label", "form-group pf1s-field");
   const input = node(options ? "select" : "input", "");
@@ -126,7 +160,9 @@ export function onActorSheetRender(app, root) {
     const title = key ? "@spheres." + key + ".total" : "@attributes.bab.total";
     const box = roll && actor.isOwner ? button(name, () => actor.spheres[roll](), title) : node("div", "", name);
     box.title = title;
-    box.append(node("strong", "", score));
+    const caption = node("span", "pf1s-caption", name);
+    if (roll && actor.isOwner) caption.prepend(glyph("dice-d20"));
+    box.replaceChildren(caption, node("strong", "", score));
     stats.append(box);
   }
   panel.append(stats);
@@ -140,7 +176,9 @@ export function onActorSheetRender(app, root) {
   for (const item of actor.items) {
     if (/^(spell pool|spell points|martial focus)\b/i.test(item.name) && item.type === "feat") {
       const value = item.maxCharges > 0 ? " · " + item.charges + "/" + item.maxCharges : "";
-      resources.append(button(item.name + value, () => item.sheet.render({ force: true })));
+      const resource = button(item.name + value, () => item.sheet.render({ force: true }));
+      resource.prepend(glyph(item.name.toLowerCase().startsWith("martial") ? "shield" : "gem"));
+      resources.append(resource);
     }
     const kind = kinds[item.system.subType];
     if (item.type !== "feat" || !kind) continue;
@@ -159,30 +197,38 @@ export function onActorSheetRender(app, root) {
     details.open = expanded.get(group) ?? true;
     details.addEventListener("toggle", () => expanded.set(group, details.open));
     const label = sphere?.label ?? "Unassigned " + tr(key[0].toUpperCase() + key.slice(1) + "Plural");
-    const header = node("summary", "", label);
-    if (sphere?.icon) {
-      const img = node("img", "");
-      img.src = sphere.icon;
-      img.alt = "";
-      header.prepend(img);
-    }
+    const header = node("summary", "");
+    header.append(glyph("chevron-right"), artwork(label, sphere?.icon), node("strong", "pf1s-name", label));
     if (sphere) {
       const count = data.talents[id];
       const level = key === "magicTalent" ? "CL " + data.cl[id].total : key === "combatTalent" ? "BAB " + data.bab[id].total : "";
-      const info = node("span", "", [level, tr("TalentPlural") + " " + count.value + (count.excluded ? " (+" + count.excluded + " excluded)" : "")].filter(Boolean).join(" · "));
+      const info = node("span", "pf1s-count", [level, tr("TalentPlural") + " " + count.value + (count.excluded ? " (+" + count.excluded + " excluded)" : "")].filter(Boolean).join(" · "));
       info.title = "@spheres.talents." + id + ".value";
       header.append(info);
     }
+    if (sphere?.reference) {
+      const rules = button("Rules", () => showRules(sphere.reference), label + " sphere rules");
+      rules.prepend(glyph("book-open"));
+      header.append(rules);
+    }
     details.append(header);
-    if (sphere?.reference) details.append(button("Sphere rules", () => showRules(sphere.reference)));
     for (const item of items.sort((a,b) => a.name.localeCompare(b.name))) {
       const row = node("div", "pf1s-talent");
-      row.append(button(item.name, () => item.sheet.render({ force: true })));
+      const link = button(item.name, () => item.sheet.render({ force: true }));
+      link.classList.add("pf1s-open");
+      link.replaceChildren(artwork(item.name, item.img, sphere?.icon), node("span", "pf1s-name", item.name));
+      row.append(link);
       if (item.system.disabled) row.append(node("em", "", "Disabled"));
       else if (item.flags.pf1spheres?.countExcluded) row.append(node("em", "", "Excluded"));
       if (actor.isOwner) {
-        row.append(button("Chat", () => item.displayCard()));
-        if (item.hasAction && !item.system.disabled) row.append(button("Use", event => item.use({ event })));
+        const chat = button("Chat", () => item.displayCard(), "Send " + item.name + " to chat");
+        chat.prepend(glyph("comment"));
+        row.append(chat);
+        if (item.hasAction && !item.system.disabled) {
+          const use = button("Use", event => item.use({ event }), "Use " + item.name);
+          use.prepend(glyph("dice-d20"));
+          row.append(use);
+        }
       }
       details.append(row);
     }

@@ -155,3 +155,20 @@ test("disabled, excluded, unknown, skill and combat talents; repeat preparation"
 test("non-character actors receive no changes",()=>{
   for(const type of ["basic","vehicle","trap"]) assert.equal(make([],[],type).system.spheres,undefined);
 });
+test("every sphere has a packaged emblem or a Foundry core icon",()=>{
+  let count = 0;
+  for (const kind of ["magicSpheres","combatSpheres","skillSpheres"]) {
+    for (const {label,icon} of Object.values(pf1s.config[kind])) {
+      assert.ok(icon, label);
+      if (icon.startsWith("icons/")) {
+        if (process.env.FOUNDRY_PUBLIC) assert.ok(existsSync(process.env.FOUNDRY_PUBLIC+"/"+icon), icon);
+      } else {
+        assert.ok(icon.startsWith("modules/pf1spheres/assets/"),icon);
+        const bytes = readFileSync(icon.replace("modules/pf1spheres/","dist/v14/"));
+        assert.equal(bytes.toString("ascii",8,12),"WEBP",icon);
+      }
+      count++;
+    }
+  }
+  assert.equal(count,64);
+});

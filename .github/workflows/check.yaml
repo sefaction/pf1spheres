@@ -20,3 +20,13 @@ jobs:
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/pf1.zip" https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/releases/v12.1/downloads/pf1.zip
           unzip -p "$RUNNER_TEMP/pf1.zip" pf1.mjs.map > "$RUNNER_TEMP/pf1.mjs.map"
           PF1_MAP="$RUNNER_TEMP/pf1.mjs.map" node --test test/v14.test.mjs
+      - name: Check Spheres layout and image fallbacks in Chrome
+        run: |
+          unzip -p "$RUNNER_TEMP/pf1.zip" pf1.css > test/pf1.css
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:8080/test/sheet.html >/dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=5000 --dump-dom \
+            http://127.0.0.1:8080/test/sheet.html > "$RUNNER_TEMP/sheet.html"
+          grep -F '<output>PASS</output>' "$RUNNER_TEMP/sheet.html" || { grep -A4 '<output>' "$RUNNER_TEMP/sheet.html"; exit 1; }

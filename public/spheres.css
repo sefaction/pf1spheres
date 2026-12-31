@@ -1,18 +1,133 @@
 /* SPDX-License-Identifier: EUPL-1.2 */
-.pf1 .pf1s-panel.active {display:block; overflow:auto; padding:8px; min-height:0; flex:1;}
-.pf1s-panel .pf1s-stats,.pf1s-panel .pf1s-abilities {display:grid; gap:6px; margin-bottom:10px; grid-template-columns:repeat(3,minmax(0,1fr));}
-.pf1s-panel .pf1s-stats {grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;}
-.pf1s-stats > * {text-align:center; border:1px solid var(--color-border-light-2,#8886); border-radius:5px; padding:5px;}
-.pf1s-panel .pf1s-stats strong {display:block; font-size:1.35em;}
-.pf1s-panel button.pf1s-button {height:auto; width:auto; margin:0; white-space:normal; line-height:1.35; display:block;}
-.pf1s-panel .pf1s-field {display:grid; gap:4px; font-size:.93em;}
-.pf1 .pf1s-field select {min-width:0; width:100%;}
-.pf1s-panel .pf1s-group {padding:4px 0; border-top:1px solid #8886;}
-.pf1s-group summary {cursor:pointer; font-weight:bold; line-height:30px;}
-.pf1s-group summary img {display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:6px;}
-.pf1s-group summary span {float:right;font-weight:normal;font-size:.93em;}
-.pf1s-panel .pf1s-talent,.pf1s-panel .pf1s-resources {display:flex; align-items:center; gap:6px; margin:4px 0;flex-wrap:wrap;}
-.pf1s-panel .pf1s-talent > :first-child {flex:1;text-align:left;}
-.pf1s-panel .pf1s-talent em {opacity:.75;}
+.pf1 .pf1s-panel.active {
+  --pf1s-line: var(--pf1-border-color, #8887);
+  --pf1s-shade: color-mix(in srgb, currentColor 7%, transparent);
+  display: block;
+  overflow: auto;
+  padding: 8px;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  container-type: inline-size;
+}
+.pf1s-panel button.pf1s-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: auto;
+  min-height: 26px;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 3px 7px;
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
+  white-space: normal;
+  cursor: pointer;
+}
+.pf1s-panel .pf1s-button i {margin: 0; font-size: .9em;}
+.pf1s-panel .pf1s-stats, .pf1s-panel .pf1s-abilities {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.pf1s-panel .pf1s-stats {grid-template-columns: 1fr 1fr 1.7fr 1fr 1fr;}
+.pf1s-panel .pf1s-stats > :is(div,button.pf1s-button) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid var(--pf1s-line);
+  border-radius: 5px;
+  line-height: 1.2;
+  text-align: center;
+}
+.pf1s-panel .pf1s-caption {font-weight: 600; font-size: .95em; overflow-wrap: anywhere;}
+.pf1s-panel .pf1s-caption i {margin-right: 4px;}
+.pf1s-panel .pf1s-stats strong {font-size: 1.4em; font-variant-numeric: tabular-nums;}
+.pf1s-panel .pf1s-field {display: grid; gap: 4px; align-content: end; font-size: .95em;}
+.pf1 .pf1s-field select {min-width: 0; width: 100%;}
+.pf1s-panel .pf1s-resources {display: flex; gap: 6px; flex-wrap: wrap;}
+.pf1s-panel .pf1s-group {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 1px solid var(--pf1s-line);
+  border-radius: 5px;
+  background: transparent;
+}
+.pf1s-panel .pf1s-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 7px;
+  list-style: none;
+  cursor: pointer;
+  background: var(--pf1s-shade);
+  line-height: 1.25;
+}
+.pf1s-panel .pf1s-group summary::-webkit-details-marker {display: none;}
+.pf1s-panel .pf1s-group summary::before, .pf1s-panel .pf1s-group summary::after {content: none;}
+.pf1s-panel .pf1s-group[open] > summary {border-bottom: 1px solid var(--pf1s-line);}
+.pf1s-panel .pf1s-group[open] > summary > .fa-chevron-right {transform: rotate(90deg);}
+.pf1s-panel .pf1s-name {min-width: 0; flex: 1; overflow-wrap: anywhere;}
+.pf1s-panel summary .pf1s-name {font-size: 1.2em;}
+.pf1s-panel .pf1s-count {font-size: .95em; font-variant-numeric: tabular-nums;}
+.pf1s-panel .pf1s-art {
+  --size: 24px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--size);
+  width: var(--size);
+  height: var(--size);
+  background: var(--pf1s-shade);
+  border-radius: 4px;
+  font-weight: bold;
+}
+.pf1s-panel summary .pf1s-art {--size: 36px; border-radius: 50%;}
+.pf1s-panel .pf1s-art img {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  object-fit: contain;
+  border: 0;
+  border-radius: inherit;
+}
+.pf1s-panel .pf1s-talent {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px 1px 24px;
+}
+.pf1s-panel .pf1s-talent:nth-child(odd) {background: color-mix(in srgb, currentColor 3%, transparent);}
+.pf1s-panel .pf1s-talent:hover {background: var(--pf1s-shade);}
+.pf1s-panel .pf1s-talent em {opacity: .8;}
+.pf1s-panel .pf1s-talent button.pf1s-button {
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  padding: 2px 5px;
+}
+.pf1s-panel .pf1s-talent button.pf1s-open {
+  gap: 9px;
+  flex: 1;
+  justify-content: flex-start;
+  padding-left: 0;
+  text-align: left;
+}
+.pf1s-panel .pf1s-talent button:is(:hover,:focus-visible) {border-color: var(--pf1s-line); text-decoration: underline;}
+@container (max-width: 520px) {
+  .pf1s-panel .pf1s-stats {grid-template-columns: 1fr 1.5fr 2fr;}
+  .pf1s-panel .pf1s-abilities {grid-template-columns: 1fr;}
+  .pf1s-panel .pf1s-group > summary {flex-wrap: wrap; gap: 6px;}
+  .pf1s-panel .pf1s-count {order: 1; flex-basis: 100%; padding-left: 20px;}
+  .pf1s-panel .pf1s-talent {padding-left: 6px; flex-wrap: wrap;}
+  .pf1s-panel .pf1s-talent button.pf1s-open {min-width: 40%;}
+}
 .pf1:has(.pf1s-panel) nav.sheet-navigation.tabs[data-group="primary"] {overflow-x:auto;flex-wrap:nowrap;}
 .pf1:has(.pf1s-panel) nav.sheet-navigation.tabs[data-group="primary"] > * {min-width:max-content;}
