@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: EUPL-1.2 */
+.pf1 .pf1s-panel.active {display:block; overflow:auto; padding:8px; min-height:0; flex:1;}
+.pf1s-panel .pf1s-stats,.pf1s-panel .pf1s-abilities {display:grid; gap:6px; margin-bottom:10px; grid-template-columns:repeat(3,minmax(0,1fr));}
+.pf1s-panel .pf1s-stats {grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;}
+.pf1s-stats > * {text-align:center; border:1px solid var(--color-border-light-2,#8886); border-radius:5px; padding:5px;}
+.pf1s-panel .pf1s-stats strong {display:block; font-size:1.35em;}
+.pf1s-panel button.pf1s-button {height:auto; width:auto; margin:0; white-space:normal; line-height:1.35; display:block;}
+.pf1s-panel .pf1s-field {display:grid; gap:4px; font-size:.93em;}
+.pf1 .pf1s-field select {min-width:0; width:100%;}
+.pf1s-panel .pf1s-group {padding:4px 0; border-top:1px solid #8886;}
+.pf1s-group summary {cursor:pointer; font-weight:bold; line-height:30px;}
+.pf1s-group summary img {display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:6px;}
+.pf1s-group summary span {float:right;font-weight:normal;font-size:.93em;}
+.pf1s-panel .pf1s-talent,.pf1s-panel .pf1s-resources {display:flex; align-items:center; gap:6px; margin:4px 0;flex-wrap:wrap;}
+.pf1s-panel .pf1s-talent > :first-child {flex:1;text-align:left;}
+.pf1s-panel .pf1s-talent em {opacity:.75;}
+.pf1:has(.pf1s-panel) nav.sheet-navigation.tabs[data-group="primary"] {overflow-x:auto;flex-wrap:nowrap;}
+.pf1:has(.pf1s-panel) nav.sheet-navigation.tabs[data-group="primary"] > * {min-width:max-content;}

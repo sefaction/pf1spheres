@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 · Community port · 2026-12-30
+
+- Add a native Spheres tab and item fields for PF1 12.1 on Foundry 14.371.
+- Use PF1 change hooks, MetaChange, typed stacking and roll data for talent counts, caster levels, BAB, MSB, MSD and concentration.
+- Preserve the original module ID, actor and item flags, and all six compiled packs.
+- Switch updates to the sefaction fork. Test in a disposable world before campaign use.
+
+
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
 ## [0.9.0](https://github.com/Ethaks/pf1spheres/compare/v0.8.0...v0.9.0) (2025-02-03)

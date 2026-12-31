@@ -11,15 +11,15 @@ import type {
   ItemChange,
   ItemChangeCreateData,
   MagicSphere,
-  SourceEntry,
   SphereBABChangeTarget,
   SphereChangeTarget,
   SphereCLChangeTarget,
 } from "./item-data";
 import { PF1CONFIG_EXTRA } from "./config-extra";
 import { localize } from "./util";
-import { getActorHelpers } from "./actor-util";
 import { nonNullable } from "./ts-util";
+
+const capitalize = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 
 /**
  * Registers all change targets not already part of the static buffTarget additions
@@ -29,25 +29,29 @@ export const registerChanges = (): void => {
   const baseSort = PF1CONFIG_EXTRA.buffTargets["~spherecl"].sort;
   // Register sphere specific CL change targets
   Object.entries(pf1s.config.magicSpheres).forEach(([sphere, value], index) => {
-    const key = `spherecl${(sphere as MagicSphere).capitalize()}`;
+    const key = `spherecl${capitalize(sphere)}`;
+    // Sort capped bonuses before calculating each sphere's base contribution.
+    Object.assign(CONFIG.PF1.buffTargets, {
+      ["~" + key]: { label: value.label, category: "sphereCasterLevel", internal: true, sort: baseSort + 1 + index },
+    });
     CONFIG.PF1.buffTargets[key] = {
       label: value.label,
       category: "sphereCasterLevel",
-      sort: baseSort + 100 + index * 5,
+      sort: baseSort - 80 + index,
     };
   });
 
   // Register sphere specific BAB change targets
   Object.entries(pf1s.config.combatSpheres).forEach(([sphere, value], index) => {
-    CONFIG.PF1.buffTargets[`spherebab${(sphere as CombatSphere).capitalize()}`] = {
+    CONFIG.PF1.buffTargets[`spherebab${capitalize(sphere)}`] = {
       label: value.label,
       category: "sphereBAB",
-      sort: baseSort + 300 + index * 5,
+      sort: 112100 + index * 5,
     };
   });
 
   // Allow stacking of multiple sphere caster level modifiers capped at HD
-  CONFIG.PF1.stackingBonusTypes?.push("sphereCLCap");
+  CONFIG.PF1.stackingBonusTypes?.add("sphereCLCap");
 };
 
 /**
@@ -62,7 +66,7 @@ export const localizeChanges = (): void => {
         break;
       }
       case "sphereBAB": {
-        buffTarget.label = `${buffTarget.label} ${localize("PF1.BAB")}`;
+        buffTarget.label = `${buffTarget.label} ${localize("PF1.BAB.Label")}`;
         break;
       }
       default:
@@ -86,6 +90,7 @@ export const onGetChangeFlat = (
   // Cache change targets on first call
   if (changeFlatTargets === undefined) changeFlatTargets = getChangeFlatTargets();
 
+  if (!Object.hasOwn(changeFlatTargets, target)) return result.length;
   return result.push(
     ...(changeFlatTargets[target]?.[type] ?? changeFlatTargets[target]?.default ?? []),
   );
@@ -138,7 +143,7 @@ export const getChangeFlatTargets = (): Record<SphereChangeTarget, ChangeFlatTar
   ...Object.fromEntries(
     Object.keys(pf1s.config.magicSpheres).map(
       (sphere): [SphereCLChangeTarget, ChangeFlatTargetData] => [
-        `spherecl${sphere.capitalize()}`,
+        `spherecl${capitalize(sphere)}`,
         {
           default: [`system.spheres.cl.${sphere}.total`],
           sphereCLCap: [`system.spheres.cl.${sphere}.modCap`],
@@ -146,6 +151,9 @@ export const getChangeFlatTargets = (): Record<SphereChangeTarget, ChangeFlatTar
       ],
     ),
   ),
+  ...Object.fromEntries(Object.keys(pf1s.config.magicSpheres).map(sphere => [
+    "~spherecl" + capitalize(sphere), { default: ["system.spheres.cl." + sphere + ".total"] },
+  ])),
   // BAB to sphere BABs
   "~spherebabBase": {
     default: Object.keys(pf1s.config.combatSpheres).map(
@@ -156,7 +164,7 @@ export const getChangeFlatTargets = (): Record<SphereChangeTarget, ChangeFlatTar
   ...Object.fromEntries(
     Object.keys(pf1s.config.combatSpheres).map(
       (sphere): [SphereBABChangeTarget, ChangeFlatTargetData] => [
-        `spherebab${sphere.capitalize()}`,
+        `spherebab${capitalize(sphere)}`,
         { default: [`system.spheres.bab.${sphere}.total`] },
       ],
     ),
@@ -172,7 +180,8 @@ export const getChangeFlatTargets = (): Record<SphereChangeTarget, ChangeFlatTar
  * @param changes - The array of Changes that will be applied to this actor
  */
 export const onAddDefaultChanges = (actor: ActorPF, changes: ItemChange[]): DefaultChangeData[] => {
-  const { ItemChange, pushNSourceInfo, pushPSourceInfo } = getChangeHelpers(actor);
+  if (!actor.system.spheres) return [];
+  const { MetaChange } = pf1.models.components;
 
   // Generate array with all change data and source info
   const defaultChangeData = getDefaultChanges();
@@ -196,15 +205,9 @@ export const onAddDefaultChanges = (actor: ActorPF, changes: ItemChange[]): Defa
   // Actually add Changes to the system's process
   changes.push(
     ...changeData.flatMap(
-      (data) => data.changes?.map((changeData) => new ItemChange(changeData)) ?? [],
+      (data) => data.changes?.map((changeData) => new MetaChange({ ...changeData, type: changeData.modifier, operator: "add", priority: 0 })) ?? [],
     ),
   );
-  // Push source info into actor
-  changeData.forEach((cd) => {
-    cd.pSourceInfo?.forEach(([path, sourceEntry]) => pushPSourceInfo(path, sourceEntry));
-    cd.nSourceInfo?.forEach(([path, sourceEntry]) => pushNSourceInfo(path, sourceEntry));
-  });
-
   // Return changeData to enable easier testing
   return changeData;
 };
@@ -222,7 +225,7 @@ const getDefaultChanges = (): DefaultChangeData => ({
     ...Object.keys(pf1s.config.magicSpheres).map(
       (sphere): ItemChangeCreateData => ({
         formula: `min(@attributes.hd.total, @spheres.cl.base + @spheres.cl.modCap + @spheres.cl.${sphere}.modCap)`,
-        target: `spherecl${sphere.capitalize()}`,
+        target: `~spherecl${capitalize(sphere)}`,
         modifier: "untyped",
       }),
     ),
@@ -261,7 +264,7 @@ const getAbilityChange = (
       formula: `@abilities.${ability}.mod`,
       target: `~${target}` as const,
       modifier: "untyped",
-      flavor: `${localize(target.capitalize())} (${CONFIG.PF1.abilities[ability]})`,
+      flavor: `${localize(capitalize(target))} (${CONFIG.PF1.abilities[ability]})`,
     },
   ];
   if (includeConcentration) {
@@ -269,18 +272,12 @@ const getAbilityChange = (
       formula: `@abilities.${ability}.mod`,
       target: "sphereConcentration",
       modifier: "untyped",
-      flavor: `${localize(target.capitalize())} (${CONFIG.PF1.abilities[ability]})`,
+      flavor: `${localize(capitalize(target))} (${CONFIG.PF1.abilities[ability]})`,
     });
   }
 
   return { changes };
 };
-
-/** Returns a collection of helper functions and classes for actor and ItemChange handling */
-const getChangeHelpers = (actor: ActorPF) => ({
-  ...getActorHelpers(actor),
-  ItemChange: pf1.components.ItemChange,
-});
 
 /** A data set used to create Changes added by default as well as corresponding source info */
 interface DefaultChangeData {

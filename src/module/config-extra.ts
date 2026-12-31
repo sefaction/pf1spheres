@@ -38,47 +38,47 @@ export const PF1CONFIG_EXTRA = {
     spherecl: {
       label: "PF1SPHERES.CasterLevel",
       category: "sphereValues",
-      sort: 45100,
+      sort: 65100,
     },
     "~spherecl": {
       label: "PF1SPHERES.CasterLevel",
       category: "sphereValues",
-      sort: 45200,
+      sort: 65200,
     },
     "~castingAbility": {
       label: "PF1SPHERES.CastingAbility",
       category: "sphereValues",
-      sort: 35001,
+      sort: 61001,
     },
     "~practitionerAbility": {
       label: "PF1SPHERES.PractitionerAbility",
       category: "sphereValues",
-      sort: 35002,
+      sort: 61002,
     },
     "~operativeAbility": {
-      label: "PF1SPHERES.CastingAbility",
+      label: "PF1SPHERES.OperativeAbility",
       category: "sphereValues",
-      sort: 35003,
+      sort: 61003,
     },
     msb: {
       label: "PF1SPHERES.MSB",
       category: "sphereValues",
-      sort: 45700,
+      sort: 65700,
     },
     sphereConcentration: {
-      label: "PF1.Concentration",
+      label: "PF1SPHERES.Concentration",
       category: "sphereValues",
-      sort: 45750,
+      sort: 65750,
     },
     msd: {
       label: "PF1SPHERES.MSD",
       category: "sphereValues",
-      sort: 45751,
+      sort: 65751,
     },
     "~spherebabBase": {
-      label: "PF1.BAB",
+      label: "PF1.BAB.Label",
       category: "sphereValues",
-      sort: 45800,
+      sort: 112000,
     },
   },
   contextNoteCategories: {
@@ -86,7 +86,6 @@ export const PF1CONFIG_EXTRA = {
   },
   contextNoteTargets: {
     msb: { label: "PF1SPHERES.Checks.MSB", category: "spheresMisc" },
-    concentration: { label: "PF1.Concentration", category: "spheresMisc" },
   },
   bonusTypes: {
     sphereCLCap: "PF1SPHERES.SphereCLCapped",
@@ -112,7 +111,7 @@ export interface PF1CONFIG {
   /** @deprecated */
   conditions: Record<string, string>;
   conditionTextures: Record<string, string>;
-  stackingBonusTypes?: BonusType[];
+  stackingBonusTypes?: Set<BonusType>;
   armorProficiencies: Record<"lgt" | "med" | "hvy" | "shl" | "twr", string>;
   weaponProficiencies: Record<"sim" | "mar", string>;
   skills: Record<string, string>;

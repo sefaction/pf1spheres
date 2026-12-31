@@ -61,7 +61,7 @@ export const localize = (
  * Returns the game global after checking that it is actually initialised
  */
 export const getGame = (): Game => {
-  if (!(game instanceof Game)) throw new Error("Game not initialised");
+  if (!globalThis.game?.i18n) throw new Error("Game not initialised");
   return game;
 };
 

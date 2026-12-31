@@ -46,13 +46,13 @@ export const onLilHelperCheckHints = (
   tags: Tag[],
   { subject, cm, result, cls }: LilHelperCheckHintsOptions,
 ): void => {
-  if (typeof subject === "object" && "pf1spheres" in subject) {
+  if (subject && typeof subject === "object" && "pf1spheres" in subject) {
     if (subject.pf1spheres === "concentration") {
       const check = result ?? 0;
       const formulaDefensiveCasting = "@check[Result] - 15[Base DC]";
       const formulaEntangledCasting = "1 + (@check[Result] - 15[Base DC]) * 2";
-      const defensiveRoll = RollPF.safeRoll(formulaDefensiveCasting, { check });
-      const entangledRoll = RollPF.safeRoll(formulaEntangledCasting, { check });
+      const defensiveRoll = pf1.dice.RollPF.safeRollSync(formulaDefensiveCasting, { check });
+      const entangledRoll = pf1.dice.RollPF.safeRollSync(formulaEntangledCasting, { check });
       const enrichedDefensiveRoll = enrichRoll(
         defensiveRoll,
         formulaDefensiveCasting,
@@ -66,8 +66,8 @@ export const onLilHelperCheckHints = (
       let defensiveSuccess = false,
         entangleSuccess = false;
       // @ts-expect-error TODO: v10 types
-      const actor = ChatMessage.getSpeakerActor(cm.speaker);
-      if (actor) {
+      const actor = CONFIG.ChatMessage.documentClass.getSpeakerActor(cm.speaker);
+      if (actor?.system.spheres) {
         const { cl = 0 } = getHighestCl(actor)();
         if (check - 15 >= cl) defensiveSuccess = true;
         if (check - 15 >= Math.floor(cl / 2)) entangleSuccess = true;

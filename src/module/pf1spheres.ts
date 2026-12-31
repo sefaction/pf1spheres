@@ -12,29 +12,20 @@
 
 // Import TypeScript modules
 import { registerSettings } from "./settings";
-import { preloadTemplates } from "./preloadTemplates";
-import { onItemSheetRender } from "./item-sheet";
+
+import { installSheets, onItemSheetRender, onActorSheetRender, onChangeEditorRender } from "./sheets.mjs";
 import { onActorBasePreparation } from "./actor";
 import { localizeChanges, onAddDefaultChanges, onGetChangeFlat, registerChanges } from "./changes";
 import { MODULE_ID, getGame } from "./util";
 import type { PF1ModuleData } from "./common-data";
-import { onActorSheetHeaderButtons, onActorSheetRender } from "./actor-sheet";
+
 import { initializeModuleIntegrations } from "./integrations";
 import { PF1CONFIG_EXTRA } from "./config-extra";
-
-// Vite specific imports
-import "../styles/pf1spheres.scss";
-if (import.meta.env.DEV) {
-  import("./dev");
-}
-if (import.meta.hot) {
-  import("./hmr");
-}
 
 // API
 import * as PF1S from "./config";
 import { registerSphereFilter } from "./compendium-browser";
-import { onChangeEditorRender } from "./change-editor";
+
 
 export { PF1S as config };
 
@@ -42,7 +33,7 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Hooks {
     interface StaticCallbacks {
-      pf1RegisterConditions: (registry: Registry, model: unknown) => void;
+      "pf1.register.Conditions": (registry: Registry, model: unknown) => void;
       /**
        * A hook event that fires after the module's base config has been initialised.
        * This does _not_ include derived config values (i.e. sphere-specific CL/BAB change targets).
@@ -82,8 +73,7 @@ Hooks.once("init", () => {
   // Register custom module settings
   registerSettings();
 
-  // Preload Handlebars templates
-  preloadTemplates();
+  installSheets();
 
   initializeModuleIntegrations();
 
@@ -91,7 +81,9 @@ Hooks.once("init", () => {
   CONFIG.PF1SPHERES = pf1s.config;
 
   // Merge additions to the system's config
-  foundry.utils.mergeObject(CONFIG.PF1, PF1CONFIG_EXTRA);
+  for (const [key, entries] of Object.entries(PF1CONFIG_EXTRA)) {
+    Object.assign(pf1.config[key] ??= {}, entries);
+  }
 
   // Call hooks once base config has been initialised
   Hooks.callAll("pf1spheresConfig", pf1s.config);
@@ -127,7 +119,7 @@ Hooks.once("init", () => {
   Hooks.callAll("pf1spheresPostInit");
 });
 
-Hooks.on("pf1RegisterConditions", (registry, _model) => {
+Hooks.on("pf1.register.Conditions", (registry, _model) => {
   registry.register(MODULE_ID, "battered", {
     name: "PF1SPHERES.Battered",
     texture: "modules/pf1spheres/assets/icons/battered.png",
@@ -198,10 +190,22 @@ Hooks.on("renderActorSheetPF", onActorSheetRender);
 
 Hooks.on("renderChangeEditor", onChangeEditorRender);
 
-Hooks.on("getActorSheetPFHeaderButtons", onActorSheetHeaderButtons);
-
-Hooks.on("pf1PrepareBaseActorData", onActorBasePreparation);
-
-Hooks.on("pf1GetChangeFlat", onGetChangeFlat);
-
-Hooks.on("pf1AddDefaultChanges", onAddDefaultChanges);
+Hooks.on("pf1.actor.prepareBaseData", onActorBasePreparation);
+Hooks.on("pf1.change.defaults", onAddDefaultChanges);
+Hooks.on("pf1.rollData", (actor, data) => {
+  if (actor.system?.spheres) data.spheres = foundry.utils.deepClone(actor.system.spheres);
+});
+Hooks.on("pf1.change.targets", (target, results, { type, actor }) => {
+  if (!actor.system.spheres) return;
+  const paths = [];
+  onGetChangeFlat(paths, target, type);
+  for (const path of paths) {
+    if (!results.includes(path)) results.push(path);
+    // PF1 12.1 builds overrides via system.getChangeTargets, bypassing module hooks.
+    // Change.applyChange skips paths lacking per-operator storage.
+    if (!actor.changeOverrides || actor.changeOverrides[path]) continue;
+    const slots = () => Object.fromEntries(Object.keys(pf1.config.bonusTypes)
+      .map(key => [key, { value: null, sources: [] }]));
+    actor.changeOverrides[path] = { add: slots(), set: slots() };
+  }
+});

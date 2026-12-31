@@ -114,9 +114,7 @@ export async function rollMsb(
     return ui.notifications?.warn(msg);
   }
 
-  const parts = this.getSourceDetails("system.spheres.msb.total")
-    .filter((info) => !(info.name in CONFIG.PF1.bonusTypes)) // TODO: Remove when Changes can opt out of sourceInfo
-    .map((info) => `${info.value}[${info.name}]`);
+  const parts = ["@spheres.msb.total"];
 
   const rollData = this.getRollData();
   const noteObjects = this.spheres._getMsbNotes();
@@ -126,7 +124,7 @@ export async function rollMsb(
       ? [
           {
             header: localize("PF1.Notes"),
-            value: noteObjects.map((n) => ({ source: n.item.name, text: n.enriched })).flat(),
+            value: noteObjects.flatMap((n) => (n.enriched ?? []).map(text => ({ source: n.item.name, text }))),
           },
         ]
       : [];
@@ -137,8 +135,8 @@ export async function rollMsb(
     subject: { pf1spheres: "msb" },
     rollData: this.getRollData(),
     flavor: localize(`Checks.MSB`),
-    speaker: ChatMessage.getSpeaker({ actor: this }),
-    chatTemplateData: { hasProperties: props.length > 0, properties: props },
+    speaker: CONFIG.ChatMessage.documentClass.getSpeaker({ actor: this }),
+    notes: props[0]?.value ?? [],
   };
   if (Hooks.call("pf1spheresPreActorRollMsb", this, rollOptions) === false) return;
   const result = await pf1.dice.d20Roll(rollOptions);
@@ -162,9 +160,7 @@ export async function rollConcentration(
     return ui.notifications?.warn(msg);
   }
 
-  const parts = this.getSourceDetails("system.spheres.concentration.total")
-    .filter((info) => !(info.name in CONFIG.PF1.bonusTypes)) // TODO: Remove when Changes can opt out of sourceInfo
-    .map((info) => `${info.value}[${info.name}]`);
+  const parts = ["@spheres.concentration.total"];
 
   const rollData = this.getRollData();
   const noteObjects = this.spheres._getConcentrationNotes();
@@ -174,7 +170,7 @@ export async function rollConcentration(
       ? [
           {
             header: localize("PF1.Notes"),
-            value: noteObjects.map((n) => ({ source: n.item.name, text: n.enriched })).flat(),
+            value: noteObjects.flatMap((n) => (n.enriched ?? []).map(text => ({ source: n.item.name, text }))),
           },
         ]
       : [];
@@ -184,9 +180,9 @@ export async function rollConcentration(
     parts,
     subject: { pf1spheres: "concentration" },
     rollData: this.getRollData(),
-    flavor: localize("PF1.ConcentrationCheck"),
-    speaker: ChatMessage.getSpeaker({ actor: this }),
-    chatTemplateData: { hasProperties: props.length > 0, properties: props },
+    flavor: localize("Concentration"),
+    speaker: CONFIG.ChatMessage.documentClass.getSpeaker({ actor: this }),
+    notes: props[0]?.value ?? [],
   };
   if (Hooks.call("pf1spheresPreActorRollConcentration", this, rollOptions) === false) return;
   const result = await pf1.dice.d20Roll(rollOptions);
@@ -247,4 +243,4 @@ type SpheresFormulaPaths = {
  * ```
  */
 type SpheresRollDataPaths = ExpandRecursively<SpheresFormulaPaths>;
-export { SpheresRollDataPaths };
+export type { SpheresRollDataPaths };

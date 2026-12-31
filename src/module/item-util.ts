@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import { SphereConfiguration } from "./config";
+import type { SphereConfiguration } from "./config";
 import type {
   CombatSphere,
   ItemPF,

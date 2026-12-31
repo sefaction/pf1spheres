@@ -1,125 +1,37 @@
-<!--
-SPDX-FileCopyrightText: 2022 Ethaks <ethaks@pm.me>
+# Spheres for Pathfinder 1e · Foundry 14
 
-SPDX-License-Identifier: EUPL-1.2
--->
+Community port of [Ethaks and Xavion’s pf1spheres](https://github.com/Ethaks/pf1spheres) for Foundry **14.371** and Pathfinder 1e **12.1**. This fork keeps the `pf1spheres` ID, flag names, six original compendiums and their document IDs. It does not migrate world data.
 
-<h1 style="text-align: center" align="center">
-  Spheres for Pathfinder 1e
-</h1>
+## Install
 
-<div style="text-align: center" align="center">
-  <img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/Ethaks/pf1spheres/check.yaml?label=checks">
-  <a href="https://codecov.io/github/Ethaks/pf1spheres" >
-    <img src="https://codecov.io/github/Ethaks/pf1spheres/graph/badge.svg?token=5Y6KSB2WTO"/>
-  </a>
-  <a href="https://github.com/Ethaks/pf1spheres/releases/latest">
-    <img src="https://img.shields.io/github/downloads/Ethaks/pf1spheres/latest/module.zip" alt="Downloads" />
-  </a>
-  <a href="https://forge-vtt.com/bazaar#package=pf1spheres">
-    <img src="https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fpf1spheres&colorB=4aa94a" alt="Forge Install %" />
-  </a>
-  <br />
-  <a href="https://www.foundryvtt-hub.com/package/pf1spheres/">
-    <img src="https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fpf1spheres%2Fshield%2Fendorsements" alt="Foundry Hub Endorsements" />
-  </a>
-  <img src="https://img.shields.io/endpoint?url=https://foundryshields.com/version?url=https://github.com/Ethaks/pf1spheres/releases/latest/download/module.json" alt="Supported Foundry Versions" />
-</div>
+Back up your world and any local edits to the module first. The fork shares its ID with the original, so install only one copy. In Setup → Add-on Modules → Install Module, use this manifest.
 
-This module for the [Pathfinder 1e game system](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1) for [Foundry Virtual Tabletop](http://foundryvtt.com/) provides additional functionality and support for the rule sets [Spheres of Power](https://www.dropdeadstudios.com/spheres-of-power) and [Spheres of Might](https://www.dropdeadstudios.com/spheres-of-might) from [Drop Dead Studios](https://www.dropdeadstudios.com/).
-
-As the module is still heavily in development, the best source for available features and notable changes is its [changelog](CHANGELOG.md).
-
-## Installation
-
-To install the module navigate to Foundry's _Add-on Modules_ tab in the Setup menu and paste the following link in the **Install Module** dialog:
-
-[https://github.com/ethaks/pf1spheres/releases/latest/download/module.json](https://github.com/ethaks/pf1spheres/releases/latest/download/module.json)
-
-The module can also be installed manually by downloading a zip archive from the Releases Page and extracting it to Foundry's `Data/modules/pf1spheres` directory.
-
-## Development
-
-### Prerequisites
-
-In order to build this module, recent versions of `node` and `npm` are required.
-Most likely using `yarn` also works but only `npm` is officially supported.
-If you use `nvm` to manage your `node` versions, you can simply run
-
-```bash
-nvm install
+```
+https://github.com/sefaction/pf1spheres/releases/latest/download/module.json
 ```
 
-in the project's root directory.
+If Setup reports that the original is already installed, back up its folder, remove the old module from Setup and install the fork with this URL. Confirm version 0.10.0 or later. Enable Spheres for Pathfinder 1e in a disposable PF1 world first. Enable Additional Spheres Content afterward if desired.
 
-You also need to install the project's dependencies. To do so, run
+## Check a character
 
-```bash
-npm ci
+1. Use the standard PF1 character or full NPC sheet. In Class → Details choose a caster progression. A fifth-level mid-caster should have CL 3, MSB 5 and MSD 16.
+2. On Spheres choose a casting ability. With a +4 modifier, concentration should be +9. Roll MSB and concentration. Set practitioner and operative abilities here too.
+3. Add a magic or combat talent. In its Details choose a sphere. Check that excluding it changes the count and disabling it removes its contribution. Reopen the sheet and reload the world to check saved flags.
+4. Compare a duplicate of an existing character before switching your campaign. Test linked references and any other sheet modules separately.
+
+**Scope.** Standard full sheets only. Open existing Spell Pool, Spell Points or Martial Focus features from the tab to manage them. Configured uses are displayed when available. Descriptive compendium entries still need manual setup. This release does not automate spending or recovery. Automated tests cover derived statistics and sheet registration. A licensed world smoke test remains necessary.
+
+## Build and test
+
+Use Node 24 and Python 3. The build checks the SHA-256 of the upstream 0.9.0 archive and copies only its compiled packs. It transpiles the runtime from this checkout. Supply the upstream ZIP path as the second argument for an offline build.
+
+```sh
+node tools/build-v14.mjs
+node --test test/v14.test.mjs
+PF1_MAP=/path/to/pf1/pf1.mjs.map node --test test/v14.test.mjs
 ```
 
-### Building
-
-You can build the project by running
-
-```bash
-npm run build
-```
-
-Alternatively, you can run
-
-```bash
-npm run build:watch
-```
-
-to watch for changes and automatically build as necessary.
-
-### Linking the built project to Foundry VTT
-
-In order to provide a fluent development experience, it is recommended to link
-the built module to your local Foundry VTT installation's data folder. In
-order to do so, first add a file called `foundryconfig.json` to the project root
-with the following content:
-
-```json
-{
-  "dataPath": "/absolute/path/to/your/FoundryVTT/Data"
-}
-```
-
-(if you are using Windows, make sure to use `\` as a path separator instead of `/`)
-
-Then run
-
-```bash
-npm run link-package
-```
-
-On Windows, creating symlinks requires administrator privileges so unfortunately
-you need to run the above command in an administrator terminal for it to work.
-
-### Running the tests
-
-You can run the tests with the following command:
-
-```bash
-npm test
-```
-
-A manual type checking process can be started by running
-
-```bash
-npm run typecheck
-```
-
-This project uses [Vite](https://vitejs.dev/).
-After having built the module as least once as per [building](#Building), you can start a development server by running
-
-```bash
-npm run serve
-```
-
-This development server runs on port `30001`, and is able to hot reload CSS and Handlebars template changes, as well as offering some reload functionality for TS code changes.
+The optional last run uses the exact PF1 12.1 release source map to exercise target dispatch, sorting and applying changes. It checks the map digest before loading those functions. Document storage, rolls and Foundry events are simulated. Upload `dist/v14/module.json` and `dist/module.zip` to the GitHub release matching the manifest version. The older Vite development setup and pre-14 tests are retained for upstream reference.
 
 ## Legal
 

@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "pf1spheres",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "",
   "license": "EUPL-1.2",
   "homepage": "https://github.com/ethaks/pf1spheres",
@@ -23,7 +23,8 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "npm run packs:compile && vite build",
+    "build": "node tools/build-v14.mjs",
+    "test:v14": "node --test test/v14.test.mjs",
     "build:watch": "npm run packs:compile && vite build --watch",
     "build:dev": "npm run packs:compile && vite build --mode development",
     "serve": "vite",

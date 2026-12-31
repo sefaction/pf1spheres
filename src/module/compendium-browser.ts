@@ -5,7 +5,7 @@
  */
 
 import { getAllSpheres } from "./item-util";
-import { LocalizationKey, MODULE_ID } from "./util";
+import { type LocalizationKey, MODULE_ID } from "./util";
 
 export declare class CompendiumBrowser {
   static filterClasses: (typeof BaseFilter)[];
@@ -36,22 +36,16 @@ export declare class CheckboxFilter extends BaseFilter {
  * Adds a filter to the Feat Browser to filter by sphere.
  */
 export const registerSphereFilter = () => {
-  const FeatBrowser = pf1.applications.compendiumBrowser.FeatBrowser;
+  const { FeatBrowser, filters } = pf1.applications.compendiumBrowser;
+  class SphereFilter extends filters.CheckboxFilter {
+    static id = "pf1spheres";
+    static label = "PF1SPHERES.SpherePlural";
+    static type = "feat";
+    static indexField = "flags." + MODULE_ID + ".sphere";
+
+    override prepareChoices() {
+      this.choices = SphereFilter.getChoicesFromConfig(getAllSpheres());
+    }
+  }
   FeatBrowser.filterClasses.push(SphereFilter);
 };
-
-/**
- * A filter for the Feat Browser that filters by sphere.
- */
-export class SphereFilter extends pf1.applications.compendiumBrowser.filters.CheckboxFilter {
-  static label: LocalizationKey = "PF1SPHERES.SpherePlural";
-  static type = "feat";
-  static indexField = `flags.${MODULE_ID}.sphere`;
-
-  override prepareChoices() {
-    const spheres = getAllSpheres();
-    return (this.choices = (this.constructor as typeof CheckboxFilter).getChoicesFromConfig(
-      spheres,
-    ));
-  }
-}

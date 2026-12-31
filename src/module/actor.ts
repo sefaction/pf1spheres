@@ -14,8 +14,7 @@ import type {
   SkillSphere,
 } from "./item-data";
 import { getActorMethods } from "./actor-methods";
-import { getActorHelpers } from "./actor-util";
-import { getGame, localize } from "./util";
+import { getGame } from "./util";
 import type { ItemPF } from "./item-data";
 import { isTalent } from "./item-util";
 
@@ -30,7 +29,7 @@ import { isTalent } from "./item-util";
  */
 export const onActorBasePreparation = (actor: ActorPF): void => {
   // Do not interact with basic actors, whose data can/should be empty
-  if (actor.type === "basic") return;
+  if (!["character", "npc"].includes(actor.type)) return;
 
   // Add Spheres actor methods if not already present
   // @ts-expect-error - This adds the spheres property to the actor
@@ -42,18 +41,11 @@ export const onActorBasePreparation = (actor: ActorPF): void => {
   // Start actual calculations
   const useFractionalBAB = getGame().settings.get("pf1", "useFractionalBaseBonuses") ?? false;
 
-  const { pushPSourceInfo } = getActorHelpers(actor);
-  pushPSourceInfo("system.spheres.msd.base", {
-    name: localize("PF1.Base"),
-    value: 11,
-  });
-
   // Determine MSB and Caster Level from classes
   // @ts-expect-error - Hack for outdated types
   const { casterLevel, baseMSB } = actor.items
     .filter(filterClasses)
     .map(getItemLevelData(useFractionalBAB))
-    .map(pushLevelSources(actor))
     .reduce(
       (levels, data) => {
         levels.casterLevel += data.clPart;
@@ -77,7 +69,7 @@ export const onActorBasePreparation = (actor: ActorPF): void => {
     if (talent.flags.pf1spheres?.sphere) {
       const sphere = talent.flags.pf1spheres.sphere;
       const sphereTalentsData = sphereData.talents[sphere];
-      if (!sphereTalentsData) continue; // Skip talents with invalid spheres
+      if (!Object.hasOwn(sphereData.talents, sphere)) continue; // Skip talents with invalid spheres
       if (talent.system.disabled) continue; // Ignore fully disabled talents
       if (talent.flags.pf1spheres?.countExcluded === true) sphereTalentsData.excluded++;
       else sphereTalentsData.value++;
@@ -111,40 +103,6 @@ export const getItemLevelData =
 
     return { baseLevel, clPart, name: item.name ?? "" };
   };
-
-/**
- * Returns a function that adds an itemData's data to an actor's source info
- * and returns the itemData unchanged.
- */
-export const pushLevelSources = (
-  actor: ActorPF,
-): ((data: ItemSphereClData) => ItemSphereClData) => {
-  // Get curried function to add to sourceInfo
-  const { pushPSourceInfo } = getActorHelpers(actor);
-
-  return (data: ItemSphereClData): ItemSphereClData => {
-    if (data.baseLevel > 0) {
-      pushPSourceInfo("system.spheres.msb.base", {
-        value: data.baseLevel ?? 0,
-        name: data.name,
-        type: "untyped",
-      });
-      pushPSourceInfo("system.spheres.msd.base", {
-        value: data.baseLevel ?? 0,
-        name: data.name,
-        type: "untyped",
-      });
-    }
-    if (data.clPart > 0) {
-      pushPSourceInfo("system.spheres.cl.base", {
-        value: data.clPart,
-        name: data.name,
-        type: "untyped",
-      });
-    }
-    return data;
-  };
-};
 
 /**
  * Returns an object containing all spheres data with reset values as it is expected by the system.
